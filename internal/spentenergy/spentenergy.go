@@ -14,8 +14,25 @@ const (
 )
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
-	return 0, nil
+	if (steps <= 0) {
+		return 0, errors.New("введено некорректное кол-во шагов")
+	}
+
+	if (weight <= 0) {
+		return 0, errors.New("введён некорректный вес")
+	}
+
+	if (height <= 0) {
+		return 0, errors.New("введён некорректный рост")
+	}
+
+	if (duration <= 0) {
+		return 0, errors.New("введена некорректная длительность")
+	}
+
+	meanSpeed := MeanSpeed(steps, height, duration)
+
+	return ((weight * meanSpeed * duration.Minutes()) / minInH) * walkingCaloriesCoefficient, nil
 }
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
