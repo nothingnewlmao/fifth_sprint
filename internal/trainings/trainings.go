@@ -1,12 +1,14 @@
 package trainings
 
 import (
-	"time"
-	"strings"
 	"errors"
+	"fmt"
 	"strconv"
+	"strings"
+	"time"
 
 	"github.com/Yandex-Practicum/tracker/internal/personaldata"
+	"github.com/Yandex-Practicum/tracker/internal/spentenergy"
 )
 
 type Training struct {
@@ -46,7 +48,32 @@ func (t *Training) Parse(datastring string) (err error) {
 	return nil
 }
 
-func (t Training) ActionInfo() (string, error) {
-	// TODO: реализовать функцию
-	return "", nil
+func (t Training) ActionInfo() (string, error) { 
+	distance := spentenergy.Distance(t.Steps, t.Height)
+	meanSpeed := spentenergy.MeanSpeed(t.Steps, t.Height, t.Duration)
+	var calories float64
+
+	switch strings.ToLower(t.TrainingType) {
+		case "ходьба":
+			walkCalories, err := spentenergy.WalkingSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
+			if err != nil {
+				return "", errors.New("не удалось рассчитать количество потраченных калорий при ходьбе")	
+			}
+			calories = walkCalories
+		case "бег":
+			runCalories, err := spentenergy.RunningSpentCalories(t.Steps, t.Weight, t.Height, t.Duration)
+			if err != nil {
+				return "", errors.New("не удалось рассчитать количество потраченных калорий при беге")	
+			}
+			calories = runCalories
+		default:
+			return "", errors.New("неизвестный тип тренировки")
+	}
+
+	return fmt.Sprintf(`Тип тренировки: %s
+Длительность: %.2f ч.
+Дистанция: %.2f км.
+Скорость: %.2f км/ч
+Сожгли калорий: %.2f
+`, t.TrainingType, float64(t.Duration.Hours()), distance, meanSpeed, calories), nil
 }
