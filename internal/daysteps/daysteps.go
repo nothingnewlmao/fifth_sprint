@@ -1,12 +1,14 @@
 package daysteps
 
 import (
-	"time"
-	"strings"
 	"errors"
 	"strconv"
+	"strings"
+	"time"
+	"fmt"
 
 	"github.com/Yandex-Practicum/tracker/internal/personaldata"
+	"github.com/Yandex-Practicum/tracker/internal/spentenergy"
 )
 
 type DaySteps struct {
@@ -44,6 +46,14 @@ func (ds *DaySteps) Parse(datastring string) (err error) {
 }
 
 func (ds DaySteps) ActionInfo() (string, error) {
-	// TODO: реализовать функцию
-	return "", nil
+	distance := spentenergy.Distance(ds.Steps, ds.Height)
+	calories, err := spentenergy.WalkingSpentCalories(ds.Steps, ds.Weight, ds.Height, ds.Duration)
+	if err != nil {
+		return "", errors.New("возникла ошибка при попытке вычислить кол-во сожжённых калорий")
+	}
+	
+	return fmt.Sprintf(`Количество шагов: %d.
+Дистанция составила %.2f км.
+Вы сожгли %.2f ккал.
+`, ds.Steps, distance, calories), nil
 }
